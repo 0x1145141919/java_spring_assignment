@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+           http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- 定义 Address bean，使用 property 标签注入 city 值 -->
+    <bean id="address" class="com.example.Address">
+        <property name="city" value="Beijing"/>
+    </bean>
+
+    <!-- 定义 Student bean，使用 setter 注入两个依赖 -->
+    <bean id="student" class="com.example.Student">
+        <!-- 使用 value= 注入基本类型值（name） -->
+        <property name="name" value="John Doe"/>
+        <!-- 使用 ref= 注入对象引用（Address bean） -->
+        <property name="address" ref="address"/>
+    </bean>
+
+</beans>
