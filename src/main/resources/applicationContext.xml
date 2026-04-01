@@ -3,18 +3,42 @@
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
            http://www.springframework.org/schema/beans/spring-beans.xsd">
-
-    <!-- 定义 Address bean，使用 property 标签注入 city 值 -->
-    <bean id="address" class="com.example.Address">
+    
+    <!-- Student 相关配置（保留原有功能） -->
+    <bean id="address_Beijing" class="com.example.Address">
         <property name="city" value="Beijing"/>
     </bean>
-
-    <!-- 定义 Student bean，使用 setter 注入两个依赖 -->
-    <bean id="student" class="com.example.Student">
-        <!-- 使用 value= 注入基本类型值（name） -->
-        <property name="name" value="John Doe"/>
-        <!-- 使用 ref= 注入对象引用（Address bean） -->
-        <property name="address" ref="address"/>
+    <bean id="address_Chengdu" class="com.example.Address">
+        <property name="city" value="Chengdu"/>
     </bean>
-
+    <bean id="student_John" class="com.example.Student">
+        <property name="name" value="John Doe"/>
+        <property name="address" ref="address_Beijing"/>
+    </bean>
+    <bean id="student_Jane" class="com.example.Student">
+        <property name="name" value="Jane Doe"/>
+        <property name="address" ref="address_Chengdu"/>
+    </bean>
+    
+    <!-- 内存分配器配置 - 三个大小相同但区间不重叠的分配器 -->
+    <!-- 每个分配器管理 64KB (0x10000) 的内存空间 -->
+    
+    <!-- Bitmap 位图分配器: 0x10000 - 0x20000 (64KB) -->
+    <bean id="bitmapAllocator" class="com.example.bitmap_plan">
+        <constructor-arg index="0" value="65536"/>      <!-- startAddr = 64KB -->
+        <constructor-arg index="1" value="131072"/>     <!-- endAddr = 128KB -->
+    </bean>
+    
+    <!-- Tree 红黑树分配器: 0x20000 - 0x30000 (64KB) -->
+    <bean id="treeAllocator" class="com.example.Tree_MemBlock">
+        <constructor-arg index="0" value="131072"/>     <!-- startAddr = 128KB -->
+        <constructor-arg index="1" value="196608"/>     <!-- endAddr = 192KB -->
+    </bean>
+    
+    <!-- Linked List 链表分配器: 0x30000 - 0x40000 (64KB) -->
+    <bean id="linkedListAllocator" class="com.example.LinkListMemBlock">
+        <constructor-arg index="0" value="196608"/>     <!-- startAddr = 192KB -->
+        <constructor-arg index="1" value="262144"/>     <!-- endAddr = 256KB -->
+    </bean>
+    
 </beans>
