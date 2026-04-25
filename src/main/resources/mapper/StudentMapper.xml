@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.StudentMapper">
+    
+    <!-- 结果映射 -->
+    <resultMap id="StudentResultMap" type="com.example.Student">
+        <id property="id" column="id"/>
+        <result property="rollNumber" column="roll_number"/>
+        <result property="name" column="name"/>
+        <result property="birthDate" column="birth_date"/>
+        <result property="gender" column="gender"/>
+        <result property="grade" column="grade"/>
+        <result property="address" column="address"/>
+    </resultMap>
+    
+    <!-- 查询所有学生 -->
+    <select id="selectAll" resultMap="StudentResultMap">
+        SELECT id, roll_number, name, birth_date, gender, grade, address
+        FROM student
+        ORDER BY id
+    </select>
+    
+    <!-- 根据ID查询学生 -->
+    <select id="selectById" resultMap="StudentResultMap">
+        SELECT id, roll_number, name, birth_date, gender, grade, address
+        FROM student
+        WHERE id = #{id}
+    </select>
+    
+    <!-- 根据姓名模糊查询 -->
+    <select id="selectByName" resultMap="StudentResultMap">
+        SELECT id, roll_number, name, birth_date, gender, grade, address
+        FROM student
+        WHERE name LIKE CONCAT('%', #{name}, '%')
+        ORDER BY id
+    </select>
+    
+    <!-- 插入学生 -->
+    <insert id="insert" parameterType="com.example.Student" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO student (roll_number, name, birth_date, gender, grade, address)
+        VALUES (#{rollNumber}, #{name}, #{birthDate}, #{gender}, #{grade}, #{address})
+    </insert>
+    
+    <!-- 根据ID更新学生 -->
+    <update id="updateById" parameterType="com.example.Student">
+        UPDATE student
+        SET roll_number = #{rollNumber},
+            name = #{name},
+            birth_date = #{birthDate},
+            gender = #{gender},
+            grade = #{grade},
+            address = #{address},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 根据ID删除学生 -->
+    <delete id="deleteById">
+        DELETE FROM student
+        WHERE id = #{id}
+    </delete>
+    
+</mapper>

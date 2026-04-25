@@ -3,170 +3,76 @@ package com.example;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
+import java.util.Date;
+import java.util.List;
+
 /**
  * Spring 应用程序主类
- * 演示 Setter 注入和内存分配器测试
+ * 演示 MyBatis 与 Spring 集成
  */
 public class App {
     
     public static void main(String[] args) {
         System.out.println("╔══════════════════════════════════════════════════╗");
-        System.out.println("║     Spring Memory Allocator Test Application     ║");
+        System.out.println("║     Spring + MyBatis Integration Test            ║");
         System.out.println("╚══════════════════════════════════════════════════╝\n");
         
         // 加载 Spring ApplicationContext 从 XML 文件
         ApplicationContext context = new ClassPathXmlApplicationContext("applicationContext.xml");
         
-        // ========== 测试 1: Student Setter 注入演示 ==========
-        System.out.println("══════════════════════════════════════════════════");
-        System.out.println("Test 1: Student Setter-Based Dependency Injection");
-        System.out.println("══════════════════════════════════════════════════");
+        // 获取 StudentMapper Bean
+        StudentMapper studentMapper = context.getBean(StudentMapper.class);
         
-        Student studentJohn = (Student) context.getBean("student_John");
-        System.out.println("Bean 'student_John' retrieved from context");
-        studentJohn.displayInfo();
-        System.out.println();
+        System.out.println("========== 1. 查询所有学生 ==========");
+        List<Student> allStudents = studentMapper.selectAll();
+        for (Student student : allStudents) {
+            System.out.println(student);
+        }
         
-        Student studentJane = (Student) context.getBean("student_Jane");
-        System.out.println("Bean 'student_Jane' retrieved from context");
-        studentJane.displayInfo();
-        System.out.println();
+        System.out.println("\n========== 2. 根据ID查询学生 ==========");
+        Student student = studentMapper.selectById(1);
+        if (student != null) {
+            System.out.println(student);
+        } else {
+            System.out.println("未找到ID为1的学生");
+        }
         
-        // ========== 测试 2: 三种内存分配器对比 ==========
-        System.out.println("══════════════════════════════════════════════════");
-        System.out.println("Test 2: Three Memory Allocators Comparison");
-        System.out.println("══════════════════════════════════════════════════");
+        System.out.println("\n========== 3. 根据姓名模糊查询 ==========");
+        List<Student> studentsByName = studentMapper.selectByName("张");
+        for (Student s : studentsByName) {
+            System.out.println(s);
+        }
         
-        // 从 Spring 容器获取三个分配器 Bean
-        bitmap_plan bitmapAlloc = (bitmap_plan) context.getBean("bitmapAllocator");
-        Tree_MemBlock treeAlloc = (Tree_MemBlock) context.getBean("treeAllocator");
-        LinkListMemBlock listAlloc = (LinkListMemBlock) context.getBean("linkedListAllocator");
+        System.out.println("\n========== 4. 插入新学生 ==========");
+        Student newStudent = new Student();
+        newStudent.setRollNumber(1006);
+        newStudent.setName("周八");
+        newStudent.setBirthDate(new Date());
+        newStudent.setGender("男");
+        newStudent.setGrade("A");
+        newStudent.setAddress("成都市武侯区");
         
-        System.out.println("\n📊 Allocator Configuration:");
-        System.out.println("─────────────────────────────────────────────────");
-        System.out.println("Bitmap Allocator:   " + bitmapAlloc.getInfo());
-        System.out.println("Tree Allocator:     " + treeAlloc.getInfo());
-        System.out.println("Linked List Alloc:  " + listAlloc.getInfo());
-        System.out.println("─────────────────────────────────────────────────");
-        System.out.println("✓ All allocators have the same size: 64KB (65536 bytes)");
-        System.out.println("✓ Memory ranges do not overlap\n");
+        int insertResult = studentMapper.insert(newStudent);
+        System.out.println("插入结果: " + (insertResult > 0 ? "成功" : "失败"));
+        System.out.println("新生成的ID: " + newStudent.getId());
         
-        // ========== 测试 2.1: Bitmap 分配器 ==========
-        System.out.println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-        System.out.println("2.1 Testing Bitmap Allocator (bitmap_plan)");
-        System.out.println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+        System.out.println("\n========== 5. 更新学生信息 ==========");
+        newStudent.setName("周八（已更新）");
+        newStudent.setAddress("成都市高新区");
+        int updateResult = studentMapper.updateById(newStudent);
+        System.out.println("更新结果: " + (updateResult > 0 ? "成功" : "失败"));
         
-        int bmp_ptr1 = bitmapAlloc.allocate(256);
-        System.out.println("✓ Allocated 256 bytes at: 0x" + Integer.toHexString(bmp_ptr1));
+        System.out.println("\n========== 6. 删除学生 ==========");
+        int deleteResult = studentMapper.deleteById(newStudent.getId());
+        System.out.println("删除结果: " + (deleteResult > 0 ? "成功" : "失败"));
         
-        int bmp_ptr2 = bitmapAlloc.allocate(512);
-        System.out.println("✓ Allocated 512 bytes at: 0x" + Integer.toHexString(bmp_ptr2));
+        System.out.println("\n========== 7. 验证删除后的数据 ==========");
+        List<Student> remainingStudents = studentMapper.selectAll();
+        System.out.println("剩余学生数量: " + remainingStudents.size());
+        for (Student s : remainingStudents) {
+            System.out.println(s);
+        }
         
-        int bmp_ptr3 = bitmapAlloc.allocate(128);
-        System.out.println("✓ Allocated 128 bytes at: 0x" + Integer.toHexString(bmp_ptr3));
-        
-        bitmapAlloc.free(bmp_ptr2);
-        System.out.println("✓ Freed block at: 0x" + Integer.toHexString(bmp_ptr2));
-        
-        int bmp_ptr4 = bitmapAlloc.allocate(384);
-        System.out.println("✓ Reallocated 384 bytes at: 0x" + Integer.toHexString(bmp_ptr4));
-        
-        System.out.println("\n📈 Statistics:");
-        System.out.println(bitmapAlloc.getStatisticsInfo());
-        System.out.println();
-        
-        // ========== 测试 2.2: Tree 分配器（最佳适配） ==========
-        System.out.println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-        System.out.println("2.2 Testing Tree Allocator (BEST_FIT Strategy)");
-        System.out.println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-        
-        int tree_ptr1 = treeAlloc.allocate(256);
-        System.out.println("✓ Allocated 256 bytes at: 0x" + Integer.toHexString(tree_ptr1));
-        
-        int tree_ptr2 = treeAlloc.allocate(512);
-        System.out.println("✓ Allocated 512 bytes at: 0x" + Integer.toHexString(tree_ptr2));
-        
-        int tree_ptr3 = treeAlloc.allocate(128);
-        System.out.println("✓ Allocated 128 bytes at: 0x" + Integer.toHexString(tree_ptr3));
-        
-        treeAlloc.free(tree_ptr2);
-        System.out.println("✓ Freed block at: 0x" + Integer.toHexString(tree_ptr2));
-        
-        int tree_ptr4 = treeAlloc.allocate(384);
-        System.out.println("✓ Reallocated 384 bytes at: 0x" + Integer.toHexString(tree_ptr4));
-        
-        System.out.println("\n📈 Statistics:");
-        System.out.println(treeAlloc.getStatisticsInfo());
-        System.out.println();
-        
-        // ========== 测试 2.3: Linked List 分配器 ==========
-        System.out.println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-        System.out.println("2.3 Testing Linked List Allocator (FIRST_FIT Strategy)");
-        System.out.println("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
-        
-        int list_ptr1 = listAlloc.allocate(256);
-        System.out.println("✓ Allocated 256 bytes at: 0x" + Integer.toHexString(list_ptr1));
-        
-        int list_ptr2 = listAlloc.allocate(512);
-        System.out.println("✓ Allocated 512 bytes at: 0x" + Integer.toHexString(list_ptr2));
-        
-        int list_ptr3 = listAlloc.allocate(128);
-        System.out.println("✓ Allocated 128 bytes at: 0x" + Integer.toHexString(list_ptr3));
-        
-        listAlloc.free(list_ptr2);
-        System.out.println("✓ Freed block at: 0x" + Integer.toHexString(list_ptr2));
-        
-        int list_ptr4 = listAlloc.allocate(384);
-        System.out.println("✓ Reallocated 384 bytes at: 0x" + Integer.toHexString(list_ptr4));
-        
-        System.out.println("\n📈 Statistics:");
-        System.out.println(listAlloc.getStatisticsInfo());
-        System.out.println();
-        
-        // ========== 测试 3: 综合对比 ==========
-        System.out.println("══════════════════════════════════════════════════");
-        System.out.println("Test 3: Comprehensive Comparison");
-        System.out.println("══════════════════════════════════════════════════");
-        
-        System.out.println("\n📋 Summary Table:");
-        System.out.println("─────────────────────────────────────────────────");
-        System.out.printf("%-20s %15s %15s%n", "Metric", "Bitmap", "Tree");
-        System.out.println("─────────────────────────────────────────────────");
-        System.out.printf("%-20s %15d %15d%n", 
-            "Allocated Bytes", 
-            bitmapAlloc.getAllocatedSize(), 
-            treeAlloc.getAllocatedSize());
-        System.out.printf("%-20s %15d %15d%n", 
-            "Remaining Bytes", 
-            bitmapAlloc.getRemainingSize(), 
-            treeAlloc.getRemainingSize());
-        System.out.println("─────────────────────────────────────────────────\n");
-        
-        // ========== 测试 4: 边界情况 ==========
-        System.out.println("══════════════════════════════════════════════════");
-        System.out.println("Test 4: Boundary Cases");
-        System.out.println("══════════════════════════════════════════════════");
-        
-        System.out.println("\nAttempting to allocate oversized blocks...");
-        int oversize = 1024 * 1024;  // 1MB (超过 64KB)
-        
-        int bmp_fail = bitmapAlloc.allocate(oversize);
-        System.out.println("Bitmap result for " + oversize + " bytes: " + 
-            (bmp_fail == -1 ? "FAIL (expected)" : "SUCCESS"));
-        
-        int tree_fail = treeAlloc.allocate(oversize);
-        System.out.println("Tree result for " + oversize + " bytes: " + 
-            (tree_fail == -1 ? "FAIL (expected)" : "SUCCESS"));
-        
-        int list_fail = listAlloc.allocate(oversize);
-        System.out.println("Linked List result for " + oversize + " bytes: " + 
-            (list_fail == -1 ? "FAIL (expected)" : "SUCCESS"));
-        
-        System.out.println("\n✅ All boundary tests passed as expected!\n");
-        
-        // ========== 结束 ==========
-        System.out.println("╔══════════════════════════════════════════════════╗");
-        System.out.println("║         All Tests Completed Successfully!        ║");
-        System.out.println("╚══════════════════════════════════════════════════╝");
+        System.out.println("\n测试完成！");
     }
 }

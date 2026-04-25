@@ -1,44 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
-           http://www.springframework.org/schema/beans/spring-beans.xsd">
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd">
     
-    <!-- Student 相关配置（保留原有功能） -->
-    <bean id="address_Beijing" class="com.example.Address">
-        <property name="city" value="Beijing"/>
-    </bean>
-    <bean id="address_Chengdu" class="com.example.Address">
-        <property name="city" value="Chengdu"/>
-    </bean>
-    <bean id="student_John" class="com.example.Student">
-        <property name="name" value="John Doe"/>
-        <property name="address" ref="address_Beijing"/>
-    </bean>
-    <bean id="student_Jane" class="com.example.Student">
-        <property name="name" value="Jane Doe"/>
-        <property name="address" ref="address_Chengdu"/>
+    <!-- 启用注解扫描 -->
+    <context:component-scan base-package="com.example"/>
+    
+    <!-- 配置数据源（MariaDB数据库） -->
+    <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+        <property name="driverClassName" value="org.mariadb.jdbc.Driver"/>
+        <property name="url" value="jdbc:mariadb://localhost:3306/school_database?useUnicode=true&amp;characterEncoding=utf8&amp;useSSL=false&amp;serverTimezone=Asia/Shanghai"/>
+        <property name="username" value="root"/>
+        <property name="password" value="root123"/>
     </bean>
     
-    <!-- 内存分配器配置 - 三个大小相同但区间不重叠的分配器 -->
-    <!-- 每个分配器管理 64KB (0x10000) 的内存空间 -->
-    
-    <!-- Bitmap 位图分配器: 0x10000 - 0x20000 (64KB) -->
-    <bean id="bitmapAllocator" class="com.example.bitmap_plan">
-        <constructor-arg index="0" value="65536"/>      <!-- startAddr = 64KB -->
-        <constructor-arg index="1" value="131072"/>     <!-- endAddr = 128KB -->
+    <!-- 配置MyBatis的SqlSessionFactory -->
+    <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="dataSource"/>
+        <!-- 指定Mapper XML文件位置 -->
+        <property name="mapperLocations" value="classpath:mapper/*.xml"/>
+        <!-- 指定类型别名包 -->
+        <property name="typeAliasesPackage" value="com.example"/>
+        <!-- MyBatis配置 -->
+        <property name="configuration">
+            <bean class="org.apache.ibatis.session.Configuration">
+                <!-- 开启驼峰命名映射 -->
+                <property name="mapUnderscoreToCamelCase" value="true"/>
+                <!-- 开启日志 -->
+                <property name="logImpl" value="org.apache.ibatis.logging.stdout.StdOutImpl"/>
+            </bean>
+        </property>
     </bean>
     
-    <!-- Tree 红黑树分配器: 0x20000 - 0x30000 (64KB) -->
-    <bean id="treeAllocator" class="com.example.Tree_MemBlock">
-        <constructor-arg index="0" value="131072"/>     <!-- startAddr = 128KB -->
-        <constructor-arg index="1" value="196608"/>     <!-- endAddr = 192KB -->
-    </bean>
-    
-    <!-- Linked List 链表分配器: 0x30000 - 0x40000 (64KB) -->
-    <bean id="linkedListAllocator" class="com.example.LinkListMemBlock">
-        <constructor-arg index="0" value="196608"/>     <!-- startAddr = 192KB -->
-        <constructor-arg index="1" value="262144"/>     <!-- endAddr = 256KB -->
+    <!-- 配置Mapper扫描器 -->
+    <bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+        <!-- 指定Mapper接口所在的包 -->
+        <property name="basePackage" value="com.example"/>
+        <!-- 指定SqlSessionFactory -->
+        <property name="sqlSessionFactoryBeanName" value="sqlSessionFactory"/>
     </bean>
     
 </beans>

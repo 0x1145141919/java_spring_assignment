@@ -1,20 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <beans xmlns="http://www.springframework.org/schema/beans"
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
-           http://www.springframework.org/schema/beans/spring-beans.xsd">
-
-    <!-- 定义 Address bean，使用 property 标签注入 city 值 -->
-    <bean id="address" class="com.example.Address">
-        <property name="city" value="Beijing"/>
+           http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/context
+           http://www.springframework.org/schema/context/spring-context.xsd">
+    
+    <!-- 启用注解扫描 -->
+    <context:component-scan base-package="com.example"/>
+    
+    <!-- 配置数据源（MariaDB数据库） -->
+    <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+        <property name="driverClassName" value="org.mariadb.jdbc.Driver"/>
+        <property name="url" value="jdbc:mariadb://localhost:3306/school_database?useUnicode=true&amp;characterEncoding=utf8&amp;useSSL=false&amp;serverTimezone=Asia/Shanghai"/>
+        <property name="username" value="root"/>
+        <property name="password" value="root123"/>
     </bean>
-
-    <!-- 定义 Student bean，使用 setter 注入两个依赖 -->
-    <bean id="student" class="com.example.Student">
-        <!-- 使用 value= 注入基本类型值（name） -->
-        <property name="name" value="John Doe"/>
-        <!-- 使用 ref= 注入对象引用（Address bean） -->
-        <property name="address" ref="address"/>
+    
+    <!-- 配置MyBatis的SqlSessionFactory -->
+    <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="dataSource"/>
+        <!-- 指定Mapper XML文件位置 -->
+        <property name="mapperLocations" value="classpath:mapper/*.xml"/>
+        <!-- 指定类型别名包 -->
+        <property name="typeAliasesPackage" value="com.example"/>
+        <!-- MyBatis配置 -->
+        <property name="configuration">
+            <bean class="org.apache.ibatis.session.Configuration">
+                <!-- 开启驼峰命名映射 -->
+                <property name="mapUnderscoreToCamelCase" value="true"/>
+                <!-- 开启日志 -->
+                <property name="logImpl" value="org.apache.ibatis.logging.stdout.StdOutImpl"/>
+            </bean>
+        </property>
     </bean>
-
+    
+    <!-- 配置Mapper扫描器 -->
+    <bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+        <!-- 指定Mapper接口所在的包 -->
+        <property name="basePackage" value="com.example"/>
+        <!-- 指定SqlSessionFactory -->
+        <property name="sqlSessionFactoryBeanName" value="sqlSessionFactory"/>
+    </bean>
+    
 </beans>
