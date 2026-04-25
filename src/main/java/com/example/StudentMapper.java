@@ -1,11 +1,13 @@
 package com.example;
 
+import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
 /**
  * Student对象的增删查改接口，对接mybatis的接口文件
  */
+@Mapper
 public interface StudentMapper {
     
     /**

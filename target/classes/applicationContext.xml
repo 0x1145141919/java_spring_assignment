@@ -42,6 +42,8 @@
         <property name="basePackage" value="com.example"/>
         <!-- 指定SqlSessionFactory -->
         <property name="sqlSessionFactoryBeanName" value="sqlSessionFactory"/>
+        <!-- 只扫描带有 @Mapper 注解的接口 -->
+        <property name="annotationClass" value="org.apache.ibatis.annotations.Mapper"/>
     </bean>
     
 </beans>

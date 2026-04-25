@@ -5,18 +5,43 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Scanner;
 
 /**
  * Spring 应用程序主类
- * 演示 MyBatis 与 Spring 集成
+ * 提供两种运行模式：测试模式和 TUI 模式
  */
 public class App {
     
     public static void main(String[] args) {
         System.out.println("╔══════════════════════════════════════════════════╗");
-        System.out.println("║     Spring + MyBatis Integration Test            ║");
+        System.out.println("║     Spring + MyBatis Application                 ║");
         System.out.println("╚══════════════════════════════════════════════════╝\n");
         
+        System.out.println("请选择运行模式:");
+        System.out.println("  1. 测试模式（自动执行 CRUD 测试）");
+        System.out.println("  2. TUI 模式（交互式学生管理系统）");
+        System.out.print("请输入选项 (1/2): ");
+        
+        Scanner scanner = new Scanner(System.in);
+        String choice = scanner.nextLine().trim();
+        
+        if ("2".equals(choice)) {
+            // 启动 TUI 模式
+            System.out.println("\n正在启动学生管理系统...\n");
+            StudentManageTUI.main(new String[]{});
+        } else {
+            // 默认测试模式
+            runTestMode();
+        }
+        
+        scanner.close();
+    }
+    
+    /**
+     * 测试模式 - 自动执行 CRUD 操作
+     */
+    private static void runTestMode() {
         // 加载 Spring ApplicationContext 从 XML 文件
         ApplicationContext context = new ClassPathXmlApplicationContext("applicationContext.xml");
         
